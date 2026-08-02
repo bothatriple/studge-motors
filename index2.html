@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>STUDGE MOTORS</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="images/logo.png">
+    
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            --gold: #C89B3C;
+            --gold-light: #e6c87a;
+            --gold-gradient: linear-gradient(135deg, #C89B3C 0%, #f2d77b 50%, #C89B3C 100%);
+            --black: #141414;
+            --black-light: #1f1f1f;
+            --white: #ffffff;
+            --off-white: #f4f4f4;
+            --bg-body: #fcfcfc;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --text-main: #1a1a1a;
+            --text-muted: #555;
+            --border-color: rgba(200, 155, 60, 0.2);
+            --header-bg: rgba(255, 255, 255, 0.75);
+            --shadow-3d: 0 10px 30px -10px rgba(0,0,0,0.15);
+            --shadow-3d-hover: 0 20px 40px -10px rgba(0,0,0,0.3);
+            --badge-bg: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-body: #0f0f0f;
+            --bg-card: rgba(30, 30, 30, 0.9);
+            --text-main: #ffffff;
+            --text-muted: #b0b0b0;
+            --border-color: rgba(200, 155, 60, 0.3);
+            --header-bg: rgba(15, 15, 15, 0.8);
+            --shadow-3d: 0 10px 30px -10px rgba(255,255,255,0.05);
+            --shadow-3d-hover: 0 20px 40px -10px rgba(255,255,255,0.1);
+            --badge-bg: #1f1f1f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.4s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        .text-gold { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hidden { display: none !important; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- ANIMATED DYNAMIC BACKGROUND --- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(200, 155, 60, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(200, 155, 60, 0.03) 0%, transparent 50%),
+                        var(--bg-body);
+            background-blend-mode: overlay;
+            animation: breathe 8s infinite alternate ease-in-out;
+        }
+        @keyframes breathe {
+            0% { opacity: 0.6; background-size: 100% 100%; }
+            100% { opacity: 1; background-size: 150% 150%; }
+        }
+
+        /* --- HEADER & NAVIGATION (3D Floating) --- */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(15px);
+            padding: 12px 0;
+            position: fixed;
+            width: 100%;
+            top: 15px;
+            z-index: 1000;
+            border-radius: 20px;
+            max-width: 1200px;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        header:hover { transform: translateX(-50%) translateY(-3px) scale(1.01); }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+        .logo-img {
+            height: 44px;
+            width: auto;
+            filter: drop-shadow(0 4px 6px rgba(200, 155, 60, 0.3));
+            max-width: 140px;
+            object-fit: contain;
+        }
+        .logo span { color: var(--gold); }
+        .logo span.black { color: var(--text-main); }
+
+        /* FIXED: Logo fallback styling */
+        .logo-fallback {
+            display: none;
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        nav ul { display: flex; gap: 20px; align-items: center; }
+        nav ul li a { 
+            font-weight: 700; font-size: 0.9rem; position: relative; 
+            padding: 5px 0; letter-spacing: 0.5px;
+        }
+        nav ul li a::after {
+            content: ''; position: absolute; width: 0; height: 3px; bottom: -2px; left: 0;
+            background: var(--gold-gradient); transition: 0.4s; border-radius: 10px;
+        }
+        nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
+        nav ul li a.active { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); padding: 5px; }
+
+        /* --- 3D PAGE WRAPPER --- */
+        .page-wrapper {
+            perspective: 1200px;
+            padding-top: 100px;
+        }
+        .page {
+            min-height: 85vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+            animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .page.hidden { display: none; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.95) rotateX(3deg); }
+            to { opacity: 1; transform: translateY(0) scale(1) rotateX(0); }
+        }
+
+        /* --- HOME PAGE SPECIFIC STYLES --- */
+        .welcome-text {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            padding: 2rem 1.5rem;
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 30px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            transform: rotateX(2deg);
+            backdrop-filter: blur(10px);
+        }
+        .welcome-text i { color: var(--gold); }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+        .service-card {
+            background: var(--bg-card);
+            padding: 2rem 1.5rem;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            transform: rotateY(3deg);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .service-card:nth-child(2) { transform: rotateY(0deg) scale(1.02); }
+        .service-card:nth-child(3) { transform: rotateY(-3deg); }
+        
+        .service-card:hover {
+            transform: rotateY(0deg) scale(1.03) translateY(-10px);
+            box-shadow: var(--shadow-3d-hover);
+            border-color: var(--gold);
+        }
+        .service-card i { 
+            font-size: 3rem; 
+            background: var(--gold-gradient); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin-bottom: 1rem; 
+            display: inline-block;
+        }
+
+        /* 3D Car Showcase */
+        .car-showcase {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin: 3rem 0;
+            transform-style: preserve-3d;
+        }
+        .car-card {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-3d);
+            overflow: hidden;
+            transform: perspective(800px) rotateY(8deg) scale(0.92);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 0;
+        }
+        .car-card:nth-child(2) { transform: perspective(800px) rotateY(0deg) scale(1); }
+        .car-card:nth-child(3) { transform: perspective(800px) rotateY(-8deg) scale(0.92); }
+        
+        .car-card:hover { 
+            transform: perspective(800px) rotateY(0deg) scale(1.04); 
+            z-index: 10;
+            border-color: var(--gold);
+        }
+
+        .car-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .car-card:hover img { transform: scale(1.08); }
+        
+        .car-card-overlay {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 12px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .brand-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+        }
+        .brand-item {
+            background: var(--badge-bg);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            transform: scale(1);
+            transition: 0.3s;
+        }
+        .brand-item:hover { transform: scale(1.08) translateY(-4px); border-color: var(--gold); }
+        .brand-item i { color: var(--gold); margin-right: 5px; }
+
+        .badge-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1.8rem 1.5rem;
+            margin: 2rem 0;
+            background: var(--bg-card);
+            border-radius: 30px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+        .badge-strip span { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .badge-strip i { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-right: 6px; }
+
+        .contact-block {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            transform: rotateX(2deg);
+            backdrop-filter: blur(10px);
+        }
+        .contact-item { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.95rem; }
+        .contact-item i { color: var(--gold); font-size: 1.2rem; }
+
+        .btn-3d {
+            background: var(--gold-gradient);
+            color: #fff;
+            padding: 0.7rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 6px 0 #9e7a2e, 0 10px 20px rgba(200, 155, 60, 0.2);
+            transform: translateY(-3px);
+            font-size: 0.95rem;
+        }
+        .btn-3d:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 8px 0 #9e7a2e, 0 15px 30px rgba(200, 155, 60, 0.3); 
+        }
+        .btn-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 #9e7a2e; }
+        .btn-3d i { color: #fff; }
+
+        .social-links {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 1.6rem;
+        }
+        .social-links a { transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-block; }
+        .social-links a:hover { color: var(--gold); transform: translateY(-6px) scale(1.15); }
+
+        /* --- ABOUT & CONTACT PAGE --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        .about-card, .contact-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 30px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            transform: rotateY(2deg);
+            transition: transform 0.4s;
+        }
+        .about-card:hover, .contact-card:hover { transform: rotateY(0deg) scale(1.01); }
+        .about-card h2, .contact-card h2 { margin-bottom: 1rem; font-size: 1.6rem; }
+
+        /* --- CURRENCY SECTION (MWK / USD) --- */
+        .currency-section {
+            background: var(--bg-card);
+            padding: 1.8rem 1.5rem;
+            border-radius: 30px;
+            margin: 2rem 0;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-3d);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem 2.5rem;
+        }
+        .currency-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .currency-item i { color: var(--gold); font-size: 1.6rem; }
+        .currency-input {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 10px 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            width: 140px;
+            font-size: 1rem;
+        }
+        .currency-input:focus { outline: 2px solid var(--gold); border-color: transparent; }
+        .currency-rate {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: var(--badge-bg);
+            padding: 4px 14px;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- SETTINGS --- */
+        .settings-box {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+        .settings-group { margin-bottom: 25px; }
+        .settings-group:last-child { margin-bottom: 0; }
+        .settings-group h3 { margin-bottom: 12px; border-left: 4px solid var(--gold); padding-left: 12px; }
+
+        .toggle-switch { display: flex; align-items: center; gap: 20px; cursor: pointer; flex-wrap: wrap; }
+        .switch { position: relative; display: inline-block; width: 54px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background: var(--gold-gradient); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .language-select {
+            width: 100%; padding: 12px; border-radius: 15px;
+            background: var(--bg-body); color: var(--text-main);
+            border: 1px solid var(--border-color); font-size: 1rem; font-weight: 600;
+        }
+
+        /* --- RESPONSIVE (mobile-first) --- */
+        @media (max-width: 768px) {
+            .hamburger { display: block; }
+            nav ul { 
+                display: none; 
+                flex-direction: column; 
+                position: absolute; 
+                top: 110%; 
+                left: 0; 
+                width: 100%; 
+                background: var(--header-bg); 
+                padding: 20px; 
+                border-radius: 0 0 20px 20px; 
+                box-shadow: var(--shadow-3d); 
+                border-bottom: 1px solid var(--border-color); 
+                backdrop-filter: blur(15px);
+                gap: 12px;
+            }
+            nav ul.open { display: flex; }
+            header { width: 95%; top: 10px; }
+            .welcome-text { font-size: 1.6rem; padding: 1.8rem 1rem; }
+            .about-grid { grid-template-columns: 1fr; }
+            .car-card { width: 100%; height: 190px; transform: rotateY(0deg) scale(1); }
+            .car-card:nth-child(2), .car-card:nth-child(3) { transform: rotateY(0deg) scale(1); }
+            .grid-3 { grid-template-columns: 1fr; }
+            .contact-block { flex-direction: column; align-items: center; text-align: center; }
+            .currency-section { flex-direction: column; align-items: stretch; }
+            .currency-item { justify-content: center; flex-wrap: wrap; }
+            .logo { font-size: 1rem; }
+            .logo-img { height: 38px; }
+        }
+        @media (max-width: 480px) {
+            .welcome-text { font-size: 1.3rem; padding: 1.5rem 0.8rem; }
+            .service-card { padding: 1.5rem 1rem; }
+            .car-card { height: 160px; }
+            .badge-strip span { font-size: 0.7rem; }
+            .currency-input { width: 110px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER (Floating 3D) -->
+    <header>
+        <div class="nav-container">
+            <!-- Logo: using sm/images/logo.png with better fallback -->
+            <div class="logo">
+                <img src="images/logo.png" alt="Studge Motors Logo" class="logo-img" 
+                     onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';">
+                <i id="logoFallback" class="fas fa-car-side" style="display:none; color: var(--gold); font-size: 1.8rem;"></i>
+                <span class="black">STUDGE</span> <span>MOTORS</span>
+            </div>
+            <nav>
+                <ul id="nav-links">
+                    <li><a onclick="switchPage('page-home')" class="active" data-key="nav_home">Home</a></li>
+                    <li><a onclick="switchPage('page-about')" data-key="nav_about">About</a></li>
+                    <li><a onclick="switchPage('page-settings')" data-key="nav_settings">Settings</a></li>
+                </ul>
+                <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN WRAPPER WITH 3D PERSPECTIVE -->
+    <div class="page-wrapper">
+        
+        <!-- ========== HOME PAGE ========== -->
+        <div id="page-home" class="page">
+            <div class="welcome-text">
+                <i class="fas fa-quote-left text-gold"></i> Finding the right car, the right price, the right way. <br/>
+                <span style="font-weight: 300; font-size: 1rem; display: block; margin-top: 0.5rem; -webkit-text-fill-color: var(--text-muted);">
+                    <i class="fas fa-handshake text-gold"></i> Your trusted partner for sourcing, importing &amp; delivery.
+                </span>
+            </div>
+
+            <!-- services grid -->
+            <div class="grid-3">
+                <div class="service-card">
+                    <i class="fas fa-search"></i>
+                    <h3>Vehicle Sourcing</h3>
+                    <p>We find the right car that fits your needs.</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-ship"></i>
+                    <h3>Importation</h3>
+                    <p>Safe and reliable importation from trusted markets.</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-truck"></i>
+                    <h3>Transportation &amp; Delivery</h3>
+                    <p>Secure transport and timely delivery to you.</p>
+                </div>
+            </div>
+
+            <!-- 3D Car Showcase (using sm/images/) -->
+            <div class="car-showcase">
+                <div class="car-card">
+                    <img src="images/hilux.jpeg" alt="Toyota Hilux" onerror="this.src='https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=400&auto=format&fit=crop';">
+                    <div class="car-card-overlay"><span>Hilux</span> <i class="fas fa-tag"></i></div>
+                </div>
+                <div class="car-card">
+                    <img src="images/vezel.jpg" alt="Honda Vezel" onerror="this.src='https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=400&auto=format&fit=crop';">
+                    <div class="car-card-overlay"><span>Vezel</span> <i class="fas fa-tag"></i></div>
+                </div>
+                <div class="car-card">
+                    <img src="images/cx-5.jpg" alt="Mazda CX-5" onerror="this.src='https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=400&auto=format&fit=crop';">
+                    <div class="car-card-overlay"><span>CX-5</span> <i class="fas fa-tag"></i></div>
+                </div>
+            </div>
+
+            <!-- brand showcase -->
+            <div class="brand-grid">
+                <span class="brand-item"><i class="fas fa-tag"></i> HILUX</span>
+                <span class="brand-item"><i class="fas fa-tag"></i> CX-5</span>
+                <span class="brand-item"><i class="fas fa-tag"></i> COROLLA</span>
+                <span class="brand-item"><i class="fas fa-tag"></i> VEZEL</span>
+                <span class="brand-item"><i class="fas fa-tag"></i> SWIFT</span>
+            </div>
+
+            <!-- quality strip -->
+            <div class="badge-strip">
+                <span><i class="fas fa-check-circle"></i> QUALITY</span>
+                <span><i class="fas fa-coins"></i> BEST PRICES</span>
+                <span><i class="fas fa-eye"></i> TRANSPARENT</span>
+                <span><i class="fas fa-heart"></i> DEDICATED</span>
+                <span><i class="fas fa-shield-alt"></i> TRUST</span>
+                <span><i class="fas fa-star"></i> GUARANTEED</span>
+                <span><i class="fas fa-headset"></i> SUPPORT</span>
+            </div>
+
+            <!-- CURRENCY CONVERTER MWK / USD -->
+            <div class="currency-section" id="currencySection">
+                <div class="currency-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>MWK (Kwacha)</span>
+                    <input type="number" id="mwkInput" class="currency-input" value="1000" step="100" min="0" oninput="convertCurrency()">
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>USD (Dollar)</span>
+                    <input type="number" id="usdInput" class="currency-input" value="0.59" step="0.01" min="0" oninput="convertCurrencyUSD()">
+                </div>
+                <div class="currency-rate" id="rateDisplay">Rate: 1 USD ≈ 1700 MWK</div>
+            </div>
+
+            <!-- contact / CTA -->
+            <div class="contact-block">
+                <div class="contact-item"><i class="fas fa-phone-alt"></i> 0881673310 / 0992057529</div>
+                <div class="contact-item"><i class="fas fa-envelope"></i> johnpbotha14@gmail.com</div>
+                <div class="contact-item"><i class="fas fa-map-marker-alt"></i> Lilongwe, Area 21</div>
+                <a href="#" class="btn-3d" onclick="switchPage('page-about')"><i class="fas fa-arrow-right"></i> Contact us</a>
+            </div>
+
+            <!-- social links + footer note -->
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1.5rem 0;">
+                <span style="font-weight: 600;"><i class="fas fa-car-side text-gold"></i> Let us handle the logistics, you enjoy the drive.</span>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== ABOUT & CONTACT ========== -->
+        <div id="page-about" class="page hidden">
+            <h1 style="font-size: 2.2rem; margin: 0.5rem 0 1rem; text-align: center;"><i class="fas fa-address-card text-gold"></i> About &amp; Contact</h1>
+            <div class="about-grid">
+                <div class="about-card">
+                    <h2><i class="fas fa-info-circle text-gold"></i> About Us</h2>
+                    <p style="font-size: 1rem; line-height: 1.8;">
+                        <strong>STUDGE MOTORS</strong> is your trusted partner in vehicle sourcing, importation, and delivery. 
+                        We connect you with quality cars from reliable markets, ensuring transparency and the best deals. 
+                        With years of expertise, we handle logistics so you can focus on the drive ahead.
+                    </p>
+                    <div style="margin: 1.5rem 0; display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem;">
+                        <span><i class="fas fa-check-circle text-gold"></i> Vehicle Sourcing</span>
+                        <span><i class="fas fa-check-circle text-gold"></i> Importation</span>
+                        <span><i class="fas fa-check-circle text-gold"></i> Transportation &amp; Delivery</span>
+                    </div>
+                    <p><i class="fas fa-quote-left text-gold"></i> Let us handle the logistics, you enjoy the drive.</p>
+                    <hr style="margin: 1.2rem 0; border-color: var(--border-color);"/>
+                    <p><i class="fas fa-map-pin text-gold"></i> Based in Lilongwe, Area 21 — serving clients nationwide.</p>
+                </div>
+                <div class="contact-card">
+                    <h2><i class="fas fa-phone-alt text-gold"></i> Contact</h2>
+                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 0.8rem;">
+                        <div><i class="fas fa-phone text-gold" style="width: 2rem;"></i> 0881673310 / 0992057529</div>
+                        <div><i class="fas fa-envelope text-gold" style="width: 2rem;"></i> johnpbotha14@gmail.com</div>
+                        <div><i class="fas fa-map-marker-alt text-gold" style="width: 2rem;"></i> Lilongwe, Area 21</div>
+                        <div><i class="fas fa-clock text-gold" style="width: 2rem;"></i> Mon–Fri: 8:00 – 17:00</div>
+                    </div>
+                    <hr style="margin: 1.2rem 0; border-color: var(--border-color);"/>
+                    <div class="social-links" style="display: flex; gap: 1.2rem; font-size: 1.8rem;">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <p style="margin-top: 1rem; font-weight: 700;"><i class="fas fa-car text-gold"></i> Your car journey starts here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== SETTINGS PAGE ========== -->
+        <div id="page-settings" class="page hidden">
+            <h1 style="font-size: 2.2rem; text-align: center; margin-bottom: 1.5rem;"><i class="fas fa-cog text-gold"></i> <span>Settings</span></h1>
+            
+            <div class="settings-box">
+                <!-- Dark Mode -->
+                <div class="settings-group">
+                    <h3 data-key="set_theme">Theme Mode</h3>
+                    <label class="toggle-switch">
+                        <span data-key="set_dark">Dark Mode</span>
+                        <div class="switch">
+                            <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Language -->
+                <div class="settings-group">
+                    <h3 data-key="set_lang">Language</h3>
+                    <select id="langSelect" class="language-select" onchange="changeLanguage()">
+                        <option value="en">English (Default)</option>
+                        <option value="ny">Chichewa</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- PAGE SWITCHING ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            document.querySelectorAll('nav ul li a').forEach(link => link.classList.remove('active'));
+            const links = document.querySelectorAll('nav ul li a');
+            links.forEach(link => {
+                if(link.getAttribute('onclick').includes(pageId)) link.classList.add('active');
+            });
+            document.getElementById('nav-links').classList.remove('open');
+        }
+
+        function toggleMenu() {
+            document.getElementById('nav-links').classList.toggle('open');
+        }
+
+        // --- DARK MODE ---
+        function toggleDarkMode() {
+            const isChecked = document.getElementById('darkModeToggle').checked;
+            document.body.classList.toggle('dark-mode', isChecked);
+            localStorage.setItem('theme', isChecked ? 'dark' : 'light');
+        }
+
+        // --- CURRENCY CONVERTER (MWK ↔ USD) ---
+        const exchangeRate = 1700; // 1 USD = 1700 MWK (example)
+
+        function convertCurrency() {
+            const mwk = parseFloat(document.getElementById('mwkInput').value) || 0;
+            const usd = mwk / exchangeRate;
+            document.getElementById('usdInput').value = usd.toFixed(2);
+        }
+
+        function convertCurrencyUSD() {
+            const usd = parseFloat(document.getElementById('usdInput').value) || 0;
+            const mwk = usd * exchangeRate;
+            document.getElementById('mwkInput').value = Math.round(mwk);
+        }
+
+        // --- LANGUAGE TRANSLATIONS (full site) ---
+        const translations = {
+            en: {
+                "nav_home": "Home", "nav_about": "About", "nav_settings": "Settings",
+                "set_theme": "Theme Mode", "set_dark": "Dark Mode", "set_lang": "Language",
+                "welcome_title": "Finding the right car, the right price, the right way.",
+                "welcome_sub": "Your trusted partner for sourcing, importing & delivery.",
+                "service1": "Vehicle Sourcing", "service1_desc": "We find the right car that fits your needs.",
+                "service2": "Importation", "service2_desc": "Safe and reliable importation from trusted markets.",
+                "service3": "Transportation & Delivery", "service3_desc": "Secure transport and timely delivery to you.",
+                "contact_us": "Contact us",
+                "footer_text": "Let us handle the logistics, you enjoy the drive.",
+                "about_title": "About & Contact",
+                "about_us": "About Us",
+                "about_text": "is your trusted partner in vehicle sourcing, importation, and delivery. We connect you with quality cars from reliable markets, ensuring transparency and the best deals. With years of expertise, we handle logistics so you can focus on the drive ahead.",
+                "contact_title": "Contact",
+                "based": "Based in Lilongwe, Area 21 — serving clients nationwide.",
+                "cta": "Your car journey starts here.",
+                "settings_title": "Settings"
+            },
+            ny: {
+                "nav_home": "Nyumba", "nav_about": "Za Ife", "nav_settings": "Makonda",
+                "set_theme": "Mtundu wa Mawonekedwe", "set_dark": "Mdima", "set_lang": "Chilankhulo",
+                "welcome_title": "Kupeza galimoto yoyenera, mtengo woyenera, njira yoyenera.",
+                "welcome_sub": "Mnzanu wodalirika pa kugula, kuitanitsa ndi kutumiza.",
+                "service1": "Kupeza Galimoto", "service1_desc": "Timapeza galimoto yomwe ikukwanira zosowa zanu.",
+                "service2": "Kuitanitsa", "service2_desc": "Kuitanitsa kotetezeka kuchokera kumisika yodalirika.",
+                "service3": "Mayendedwe & Kutumiza", "service3_desc": "Kutumiza kotetezeka ndi nthawi yake.",
+                "contact_us": "Tilankhule",
+                "footer_text": "Tisiyeni ife tisamalire zamayendedwe, inu sangalalani ndi ulendo.",
+                "about_title": "Za Ife & Kulumikizana",
+                "about_us": "Za Ife",
+                "about_text": "ndi mnzanu wodalirika pa kugula, kuitanitsa ndi kutumiza magalimoto. Timakulumikizani ndi magalimoto abwino kuchokera kumisika yodalirika, ndikuwonetsetsa kuti zonse zili bwino ndi mitengo yabwino. Ndi zaka zambiri zaluso, timasamalira zonse kuti inu muzisangalala ndi ulendo.",
+                "contact_title": "Kulumikizana",
+                "based": "Tili ku Lilongwe, Area 21 — kutumiza m'dziko lonse.",
+                "cta": "Ulendo wanu wagalimoto ukuyamba pano.",
+                "settings_title": "Makonda"
+            }
+        };
+
+        function changeLanguage() {
+            const lang = document.getElementById('langSelect').value;
+            localStorage.setItem('language', lang);
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            // Update dynamic texts
+            const welcomeTitle = document.querySelector('.welcome-text');
+            if (welcomeTitle) {
+                welcomeTitle.innerHTML = `<i class="fas fa-quote-left text-gold"></i> ${translations[lang].welcome_title || 'Finding the right car...'} <br/> <span style="font-weight: 300; font-size: 1rem; display: block; margin-top: 0.5rem; -webkit-text-fill-color: var(--text-muted);"><i class="fas fa-handshake text-gold"></i> ${translations[lang].welcome_sub || ''}</span>`;
+            }
+            const cards = document.querySelectorAll('.service-card');
+            if (cards.length >= 3) {
+                cards[0].querySelector('h3').textContent = translations[lang].service1 || 'Vehicle Sourcing';
+                cards[0].querySelector('p').textContent = translations[lang].service1_desc || '';
+                cards[1].querySelector('h3').textContent = translations[lang].service2 || 'Importation';
+                cards[1].querySelector('p').textContent = translations[lang].service2_desc || '';
+                cards[2].querySelector('h3').textContent = translations[lang].service3 || 'Transportation & Delivery';
+                cards[2].querySelector('p').textContent = translations[lang].service3_desc || '';
+            }
+            const aboutCard = document.querySelector('.about-card');
+            if (aboutCard) {
+                const h2 = aboutCard.querySelector('h2');
+                if (h2) h2.innerHTML = `<i class="fas fa-info-circle text-gold"></i> ${translations[lang].about_us || 'About Us'}`;
+                const p = aboutCard.querySelector('p');
+                if (p) {
+                    const strong = p.querySelector('strong');
+                    if (strong) {
+                        p.innerHTML = `<strong>STUDGE MOTORS</strong> ${translations[lang].about_text || ''}`;
+                    }
+                }
+                const basedP = aboutCard.querySelector('p:last-child');
+                if (basedP && basedP.innerHTML.includes('Based in')) {
+                    basedP.innerHTML = `<i class="fas fa-map-pin text-gold"></i> ${translations[lang].based || 'Based in Lilongwe, Area 21'}`;
+                }
+            }
+            const contactCard = document.querySelector('.contact-card');
+            if (contactCard) {
+                const h2 = contactCard.querySelector('h2');
+                if (h2) h2.innerHTML = `<i class="fas fa-phone-alt text-gold"></i> ${translations[lang].contact_title || 'Contact'}`;
+                const cta = contactCard.querySelector('p:last-child');
+                if (cta && cta.innerHTML.includes('Your car journey')) {
+                    cta.innerHTML = `<i class="fas fa-car text-gold"></i> ${translations[lang].cta || 'Your car journey starts here.'}`;
+                }
+            }
+            const settingsTitle = document.querySelector('#page-settings h1 span');
+            if (settingsTitle) settingsTitle.textContent = translations[lang].settings_title || 'Settings';
+            const aboutTitle = document.querySelector('#page-about h1');
+            if (aboutTitle) aboutTitle.innerHTML = `<i class="fas fa-address-card text-gold"></i> ${translations[lang].about_title || 'About & Contact'}`;
+            const footerText = document.querySelector('[style*="justify-content: space-between;"] span');
+            if (footerText) footerText.innerHTML = `<i class="fas fa-car-side text-gold"></i> ${translations[lang].footer_text || 'Let us handle the logistics, you enjoy the drive.'}`;
+            const btn = document.querySelector('.btn-3d');
+            if (btn) btn.innerHTML = `<i class="fas fa-arrow-right"></i> ${translations[lang].contact_us || 'Contact us'}`;
+        }
+
+        // --- INIT ---
+        window.onload = function() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').checked = true;
+            }
+            const savedLang = localStorage.getItem('language');
+            if (savedLang) {
+                document.getElementById('langSelect').value = savedLang;
+            }
+            changeLanguage();
+            convertCurrency();
+        };
+    </script>
+</body>
+</html>
